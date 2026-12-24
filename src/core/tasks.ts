@@ -38,7 +38,7 @@ import type { Reason, Service, ServiceEnv, ServiceOutcome } from './contract.js'
 import { config } from './config.js';
 import { AppError, toAppError } from './errors.js';
 import { withModel, type ModelTarget } from './model/decisions.js';
-import { appendRecord, runRecord } from './records.js';
+import { appendRecord, redactValue, runRecord } from './records.js';
 import { emptyUsage, type Usage } from './usage.js';
 
 export type TaskStatus = 'pending' | 'success' | 'fail' | 'error';
@@ -525,7 +525,7 @@ export function createTaskStore(options: TaskStoreOptions): TaskStore {
       sweep();
       const task = require(id);
       if (!task.record) throw new AppError('not_found', 'the task has no record yet');
-      return task.record;
+      return redactValue(task.record) as Record<string, unknown>;
     },
 
     cancel(id: string): void {
