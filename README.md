@@ -1,6 +1,6 @@
 <h1><img src="docs/banner.png" alt="Captain" /></h1>
 
-English · [简体中文](README.zh-CN.md) · [Documentation](https://captain.udp.re)
+English · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Documentation](https://captain.udp.re)
 
 **A scalable, modular and open-source captcha solving service.** One HTTP API solves reCAPTCHA v2, GeeTest v4 and Cloudflare challenges in real browsers, with the decision model you choose. It installs with one command and comes with a web panel.
 

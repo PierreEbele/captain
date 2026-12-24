@@ -1,6 +1,6 @@
 <h1><img src="docs/banner.png" alt="Captain" /></h1>
 
-[English](README.md) · 简体中文 · [文档](https://captain.udp.re/zh-cn/)
+[English](README.md) · 简体中文 · [Русский](README.ru.md) · [文档](https://captain.udp.re/zh-cn/)
 
 **可扩展、模块化的开源验证码求解服务。** 通过一个 HTTP API，在真实浏览器中求解 reCAPTCHA v2、GeeTest v4 和 Cloudflare 质询，决策模型由你选择。一条命令即可安装，并自带 Web 面板。
 
