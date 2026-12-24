@@ -116,7 +116,7 @@ If `status` is `pending`, the task is still running: ask again at `/v1/tasks/<id
 
 | Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/v1/tasks` | Create a task. `?wait=60` holds the request until it finishes, for up to 60 seconds |
+| `POST` | `/v1/tasks` | Create a task. `?wait=60` holds the request until it finishes, for up to 120 seconds |
 | `GET` | `/v1/tasks/:id` | Read its status and result |
 | `DELETE` | `/v1/tasks/:id` | Cancel it while it is queued |
 | `GET` | `/v1/runs/:id` | Read the full record of a finished task |

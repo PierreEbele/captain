@@ -116,7 +116,7 @@ Invoke-RestMethod -Method Post 'http://127.0.0.1:8787/v1/tasks?wait=60' `
 
 | 方法 | 路径 | 用途 |
 |---|---|---|
-| `POST` | `/v1/tasks` | 创建任务。`?wait=60` 会等待任务完成，最多 60 秒 |
+| `POST` | `/v1/tasks` | 创建任务。`?wait=60` 会等待任务完成，最多 120 秒 |
 | `GET` | `/v1/tasks/:id` | 查询状态和结果 |
 | `DELETE` | `/v1/tasks/:id` | 取消排队中的任务 |
 | `GET` | `/v1/runs/:id` | 读取已完成任务的完整记录 |
