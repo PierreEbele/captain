@@ -12,6 +12,7 @@
 //   - no route logs, and no route writes a token, a key or an Authorization
 //     header into a body, a header or a message
 //   - the token reaches the client only in a terminal task body
+//   - without a key, a request that a web page may have sent is refused
 //
 // Limits:
 //   - in-process: the store is in memory, so a restart loses every task
@@ -21,6 +22,7 @@
 
 import { timingSafeEqual } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
+import { isIP } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { Hono, type Context } from 'hono';
@@ -53,6 +55,7 @@ export interface ApiOptions {
 const STATUS_BY_CODE: Record<ErrorCode, ContentfulStatusCode> = {
   invalid_request: 400,
   unauthorized: 401,
+  forbidden: 403,
   service_disabled: 403,
   rate_limited: 429,
   not_found: 404,
@@ -96,6 +99,30 @@ function bearerMatches(header: string, token: string | undefined): boolean {
   const actual = Buffer.from(header, 'utf8');
   if (expected.length !== actual.length) return false;
   return timingSafeEqual(expected, actual);
+}
+
+/**
+ * True for a name that only this machine can answer to. A website can point a
+ * domain of its own at 127.0.0.1, but not an IP address or one of these names.
+ */
+function isLocalName(hostname: string): boolean {
+  if (hostname === 'localhost' || hostname === 'host.docker.internal') return true;
+  return isIP(hostname.replace(/^\[|\]$/g, '')) !== 0;
+}
+
+/**
+ * Refuses what a web page can send to an API that asks for no key: a POST from
+ * another origin, and any request through a domain that resolves to this machine.
+ */
+function refuseWebPages(c: Context): void {
+  const { host, hostname } = new URL(c.req.url);
+  if (!isLocalName(hostname)) {
+    throw new AppError('forbidden', 'without an API key, use 127.0.0.1 or localhost as the address');
+  }
+  const origin = c.req.header('Origin');
+  if (origin !== undefined && (!URL.canParse(origin) || new URL(origin).host !== host)) {
+    throw new AppError('forbidden', 'requests from another website need an API key');
+  }
 }
 
 /** The JSON body of a request, or an invalid_request error. */
@@ -143,9 +170,12 @@ export function createApp(options: ApiOptions): Hono {
   // comparison is timing-safe because this is the only thing standing between
   // a non-loopback bind and an open solver.
   app.use('*', async (c, next) => {
-    if (!options.requireAuth && !options.settings?.read().requireKey) return next();
     if (c.req.path === '/' || c.req.path === '/v1/health') return next();
     if (options.panel && (c.req.path === '/panel' || c.req.path.startsWith('/panel/'))) return next();
+    if (!options.requireAuth && !options.settings?.read().requireKey) {
+      refuseWebPages(c);
+      return next();
+    }
     const header = c.req.header('Authorization') ?? '';
     const key = header.startsWith('Bearer ') ? header.slice('Bearer '.length) : '';
     if (!bearerMatches(header, options.token) && !(key && options.settings?.useKey(key))) {

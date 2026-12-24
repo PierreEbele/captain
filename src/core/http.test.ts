@@ -363,3 +363,56 @@ test('a bearer token is required when auth is on, except for health', async (t) 
   const health = await h.app.request('/v1/health');
   assert.equal(health.status, 200);
 });
+
+test('without a key, a request from another website is refused', async (t) => {
+  const h = harness();
+  t.after(async () => {
+    await h.store.close();
+    rmSync(h.dir, { recursive: true, force: true });
+  });
+  const post = (origin?: string) =>
+    h.app.request(
+      'http://127.0.0.1:8787/v1/tasks',
+      createBody({ type: 'fake' }, { 'Content-Type': 'text/plain', ...(origin ? { Origin: origin } : {}) })
+    );
+
+  for (const origin of ['https://example.com', 'http://127.0.0.1:3000', 'null']) {
+    const refused = await post(origin);
+    assert.equal(refused.status, 403, origin);
+    assert.equal(((await refused.json()) as { code: string }).code, 'forbidden');
+  }
+  assert.equal(h.store.queueDepth().analyze, 0);
+
+  assert.equal((await post('http://127.0.0.1:8787')).status, 202);
+  assert.equal((await post()).status, 202);
+});
+
+test('without a key, only a local address reaches the API', async (t) => {
+  const h = harness();
+  t.after(async () => {
+    await h.store.close();
+    rmSync(h.dir, { recursive: true, force: true });
+  });
+  const status = async (host: string, route = '/v1/stats') => (await h.app.request(`http://${host}${route}`)).status;
+
+  for (const host of ['127.0.0.1:8787', 'localhost:8787', '[::1]:8787', 'host.docker.internal:8787']) {
+    assert.equal(await status(host), 200, host);
+  }
+  assert.equal(await status('example.com:8787'), 403);
+  assert.equal(await status('localhost.example.com:8787'), 403);
+  assert.equal(await status('example.com:8787', '/v1/health'), 200);
+});
+
+test('a valid key is enough from any origin and address', async (t) => {
+  const h = harness({ requireAuth: true, token: 'secret-token' });
+  t.after(async () => {
+    await h.store.close();
+    rmSync(h.dir, { recursive: true, force: true });
+  });
+
+  const created = await h.app.request(
+    'https://captain.example.com/v1/tasks',
+    createBody({ type: 'fake' }, { Authorization: 'Bearer secret-token', Origin: 'https://example.com' })
+  );
+  assert.equal(created.status, 202);
+});
