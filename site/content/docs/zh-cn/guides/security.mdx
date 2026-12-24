@@ -16,6 +16,13 @@ Captain 的设计用途是单机、单用户。默认情况下，只有本机能
 
 需要令牌时，除 `GET /v1/health` 外，每个请求都要带 `Authorization: Bearer <token>`。
 
+不需要令牌时，对于可能由网页发出的请求，Captain 会返回 `403` 和代码 `forbidden`：
+
+- `Origin` 标头来自其他网站的请求
+- 发往域名的请求。请使用 IP 地址、`localhost` 或 `host.docker.internal`。
+
+如需通过域名调用 API，请在面板中要求使用 API 密钥。
+
 如果同一台机器上的反向代理转发到回环地址，Captain 不会检查令牌。请让反向代理负责身份验证，或把 `CAPTAIN_API_HOST` 设为非回环地址。
 
 ## 已知缺口

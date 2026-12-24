@@ -16,6 +16,13 @@ The installer publishes the container on `127.0.0.1` and gives it its own Docker
 
 When the token is required, every request except `GET /v1/health` needs `Authorization: Bearer <token>`.
 
+When no token is required, Captain answers `403` with the code `forbidden` to requests that a web page may have sent:
+
+- requests with an `Origin` header from another site
+- requests to a domain name. Use an IP address, `localhost` or `host.docker.internal`.
+
+To call the API through a domain name, require an API key in the panel.
+
 If a reverse proxy on the same machine forwards to a loopback address, Captain does not check the token. Either let the proxy authenticate requests, or set `CAPTAIN_API_HOST` to a non-loopback address.
 
 ## Known gaps
