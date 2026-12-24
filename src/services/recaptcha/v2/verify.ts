@@ -21,6 +21,7 @@
 import type { Page } from 'patchright';
 import { launchSession, type BrowserSession } from '../../../core/browser.js';
 import { config } from '../../../core/config.js';
+import { assertPublicUrl, requestPublic } from '../../../core/outbound.js';
 
 export interface ReplayOptions {
   // The token to replay. Passed in memory; this module never reads or writes
@@ -168,7 +169,7 @@ function wireToken(token: string, corrupt: boolean): string {
 
 // Endpoint mode.
 //
-// Node's fetch is used and not the browser request API: an endpoint mode run
+// Node sends the request and not the browser request API: an endpoint mode run
 // needs no page, no context and no browser, so the whole run stays cheap and
 // the token never enters a renderer process. The trade-off is that a
 // verification endpoint that needs the session cookies of the page it lives
@@ -193,15 +194,14 @@ async function runEndpoint(
   result.requestBody = redact(JSON.stringify({ recaptchaToken: token }), token).slice(0, BODY_LIMIT);
 
   try {
-    const response = await fetch(endpoint, {
+    const response = await requestPublic(endpoint, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ recaptchaToken: token }),
       signal: AbortSignal.timeout(timeoutMs)
     });
     result.httpStatus = response.status;
-    const text = await response.text();
-    result.responseBody = redact(text, token).slice(0, BODY_LIMIT);
+    result.responseBody = redact(response.body, token).slice(0, BODY_LIMIT);
     result.ok = response.status === 200 && bodySaysSuccess(result.responseBody);
     if (!result.ok && result.error === null) {
       result.error = response.status === 200 ? 'response did not report success' : 'verification was rejected';
@@ -245,6 +245,7 @@ async function runPage(
   let sawRequest = false;
 
   try {
+    await assertPublicUrl(pageUrl);
     session = await launchSession({ headless, viewport: { width: 1280, height: 800 } });
     const page = session.page;
 

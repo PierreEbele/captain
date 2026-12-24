@@ -17,6 +17,7 @@
 import { z } from 'zod';
 import type { OutcomeStatus, Reason, Service, ServiceEnv, ServiceOutcome } from '../../../../core/contract.js';
 import { AppError } from '../../../../core/errors.js';
+import { requestPublic } from '../../../../core/outbound.js';
 import { isHostname, proxyAttempts, startWidgetProxy, type WidgetProxy } from '../../../../core/proxy.js';
 import { tokenMeta } from '../../../../core/records.js';
 import { geetestPageHtml, openGeetestPage, type GeetestPage } from './page.js';
@@ -70,8 +71,7 @@ export async function verifyValidate(
   for (const [key, value] of Object.entries(fields)) url.searchParams.set(key, String(value));
   url.searchParams.set('captcha_id', captchaId);
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
-    const body = await res.text();
+    const { status, body } = await requestPublic(url, { signal: AbortSignal.timeout(timeoutMs) });
     let ok = false;
     // Only the verdict is kept: GeeTest's demo echoes the caller's IP, user
     // agent and timezone, which must not reach a run record.
@@ -83,7 +83,7 @@ export async function verifyValidate(
     } catch {
       ok = false;
     }
-    return { ok: res.ok && ok, httpStatus: res.status, responseBody, error: null };
+    return { ok: status >= 200 && status < 300 && ok, httpStatus: status, responseBody, error: null };
   } catch (err) {
     return { ok: false, httpStatus: null, responseBody: null, error: shortMessage(err) };
   }

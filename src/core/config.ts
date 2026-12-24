@@ -124,6 +124,8 @@ export const config = {
   publishedPort: num('CAPTAIN_PUBLISHED_PORT', 0),
   // Bearer token. Required whenever apiHost is not a loopback address.
   apiToken: process.env.CAPTAIN_API_TOKEN ?? '',
+  // Lets a caller aim a token check at a private address, such as a site of your own.
+  allowPrivateTargets: bool('CAPTAIN_ALLOW_PRIVATE_TARGETS', false),
   // How long a terminal task and its run record are kept before they are gone.
   taskRetentionMs: num('CAPTAIN_TASK_RETENTION_MS', 600_000),
   // How long a queued task may wait for the browser before it fails.
