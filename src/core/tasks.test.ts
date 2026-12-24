@@ -404,6 +404,25 @@ test('a record that cannot be written does not stop the task from ending', async
   assert.deepEqual(unhandled, []);
 });
 
+test('a record read from the store is redacted like the one on disk', async (t) => {
+  const fake = fakeService('recaptcha-v2', true);
+  const { store, recordPathFor } = storeFor(t, [fake.service]);
+
+  const created = store.create('recaptcha-v2', VALID_INPUT);
+  fake.runs[0].settle({
+    ...successOutcome('TOKEN-redact'),
+    detail: { proxy: 'http://user:hunter2@proxy.test:8080', nested: ['Bearer abcdefgh12345678'] }
+  });
+  await store.wait(created.id, 500);
+
+  const record = store.record(created.id);
+  assert.deepEqual(record.detail, {
+    proxy: 'http://[redacted]@proxy.test:8080',
+    nested: ['Bearer [redacted]']
+  });
+  assert.deepEqual(record, JSON.parse(readFileSync(recordPathFor(fake.service), 'utf8')));
+});
+
 test('an idempotency key with another input is a conflict, key order aside', (t) => {
   const fake = fakeService('recaptcha-v2', true);
   const { store } = storeFor(t, [fake.service]);
