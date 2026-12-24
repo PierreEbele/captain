@@ -25,6 +25,7 @@ Captain reads its settings from environment variables when it starts. Restart it
 | `CAPTAIN_API_HOST` | `127.0.0.1` | Address to listen on |
 | `CAPTAIN_API_PORT` | `8787` | Port to listen on |
 | `CAPTAIN_API_TOKEN` | | Required on a non-loopback address, and ignored on a loopback one |
+| `CAPTAIN_ALLOW_PRIVATE_TARGETS` | `false` | Lets `verifyEndpoint`, `verifyUrl` and `/v1/verify` reach private addresses, to test a site on your own network |
 | `CAPTAIN_BROWSER_CONCURRENCY` | `1` | Browser tasks at once. Compose uses 10. |
 | `CAPTAIN_ANALYZE_CONCURRENCY` | `2` | Slide analyses at once |
 | `CAPTAIN_QUEUE_TIMEOUT_MS` | `300000` | How long a task may wait in the queue |

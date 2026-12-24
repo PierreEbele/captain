@@ -20,7 +20,7 @@ If a reverse proxy on the same machine forwards to a loopback address, Captain d
 
 ## Known gaps
 
-- **Callers can make the server send requests.** `/v1/verify` and the URL fields of a task, such as `verifyEndpoint` and `proxy`, accept any URL, including addresses on your internal network. Give the token only to people you trust with that network.
+- **Callers can make the server send requests.** `verifyEndpoint`, `verifyUrl` and `/v1/verify` refuse private addresses unless you set `CAPTAIN_ALLOW_PRIVATE_TARGETS`. This does not cover everything: `proxy` and the `url` of a `cloudflare` task accept any address, and a page opened in the browser can redirect to your internal network. Give the token only to people you trust with that network.
 - **Run records and errors can show internals.** Model keys, proxy logins and bearer tokens are masked in run records, on disk and in `GET /v1/runs/:id`. Error text can still include file paths or URLs.
 - **The viewer has no password.** Anyone who can reach port 6080 can watch and control the browsers. It is published on `127.0.0.1` only. To turn it off, set `CAPTAIN_NOVNC` to `0` in `~/.captain/.env`, or under `environment` in `docker-compose.yml`.
 - **There is no rate limit and no separation between users.** One token opens everything.

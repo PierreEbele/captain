@@ -25,6 +25,7 @@ Captain 在启动时从环境变量读取配置，修改后需要重启。使用
 | `CAPTAIN_API_HOST` | `127.0.0.1` | 监听地址 |
 | `CAPTAIN_API_PORT` | `8787` | 监听端口 |
 | `CAPTAIN_API_TOKEN` | | 监听非回环地址时必填，监听回环地址时忽略 |
+| `CAPTAIN_ALLOW_PRIVATE_TARGETS` | `false` | 允许 `verifyEndpoint`、`verifyUrl` 和 `/v1/verify` 访问私有地址，用于测试你自己网络中的网站 |
 | `CAPTAIN_BROWSER_CONCURRENCY` | `1` | 同时运行的浏览器任务数，Compose 使用 10 |
 | `CAPTAIN_ANALYZE_CONCURRENCY` | `2` | 同时运行的滑块图片分析数 |
 | `CAPTAIN_QUEUE_TIMEOUT_MS` | `300000` | 任务在队列中的最长等待时间 |
